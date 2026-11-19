@@ -35,7 +35,9 @@ function readConsent(): Consent | null {
   return pageChoice
 }
 
-export default function CookieConsent({ gtmId, clarityId }: { gtmId?: string; clarityId?: string }) {
+// Microsoft Clarity is not loaded here: since 2026-11-19 it comes through the
+// GTM container, which itself only loads after Accept.
+export default function CookieConsent({ gtmId }: { gtmId?: string }) {
   const consent = useSyncExternalStore<Consent | null | undefined>(subscribe, readConsent, () => undefined)
   const ready = consent !== undefined
 
@@ -72,17 +74,6 @@ export default function CookieConsent({ gtmId, clarityId }: { gtmId?: string; cl
           </Script>
           <Script src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} strategy="afterInteractive" />
         </>
-      )}
-
-      {clarityId && consent === 'accepted' && (
-        <Script id="clarity-init" strategy="afterInteractive">
-          {`(function(c,l,a,r,i,t,y){
-              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, 'clarity', 'script', '${clarityId}');
-            window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });`}
-        </Script>
       )}
 
       {ready && consent === null && (
