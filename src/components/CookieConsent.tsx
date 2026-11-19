@@ -35,7 +35,7 @@ function readConsent(): Consent | null {
   return pageChoice
 }
 
-export default function CookieConsent({ gaId, clarityId }: { gaId?: string; clarityId?: string }) {
+export default function CookieConsent({ gtmId, clarityId }: { gtmId?: string; clarityId?: string }) {
   const consent = useSyncExternalStore<Consent | null | undefined>(subscribe, readConsent, () => undefined)
   const ready = consent !== undefined
 
@@ -51,15 +51,14 @@ export default function CookieConsent({ gaId, clarityId }: { gaId?: string; clar
 
   return (
     <>
-      {gaId && consent === 'accepted' && (
+      {gtmId && consent === 'accepted' && (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
-          <Script id="ga4-init" strategy="afterInteractive">
+          <Script id="gtm-init" strategy="afterInteractive">
             {`window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${gaId}');`}
+              gtag('js', new Date());`}
           </Script>
+          <Script src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} strategy="afterInteractive" />
         </>
       )}
 
