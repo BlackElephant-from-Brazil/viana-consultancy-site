@@ -53,9 +53,21 @@ export default function CookieConsent({ gtmId, clarityId }: { gtmId?: string; cl
     <>
       {gtmId && consent === 'accepted' && (
         <>
+          {/* Google Consent Mode, basic: GTM only ever loads after Accept, and
+              it first sees the default (everything denied) and then the
+              visitor's choice. The banner asks about analytics only, so ad
+              storage and ad signals stay denied. */}
           <Script id="gtm-init" strategy="afterInteractive">
             {`window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
+              gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                wait_for_update: 500
+              });
+              gtag('consent', 'update', { analytics_storage: 'granted' });
               gtag('js', new Date());`}
           </Script>
           <Script src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} strategy="afterInteractive" />
@@ -68,7 +80,8 @@ export default function CookieConsent({ gtmId, clarityId }: { gtmId?: string; cl
               c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
               t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
               y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, 'clarity', 'script', '${clarityId}');`}
+            })(window, document, 'clarity', 'script', '${clarityId}');
+            window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });`}
         </Script>
       )}
 

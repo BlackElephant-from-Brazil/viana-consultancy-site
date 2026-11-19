@@ -32,7 +32,7 @@ export default function ContactPage() {
       <section className="contact-form-section section section--white" aria-label="Contact form">
         <div className="container">
           <div className="contact-form-wrap">
-            <ContactForm />
+            <ContactForm formId="contact_page" />
 
             {/* SIDEBAR INFO */}
             <aside className="contact-info" aria-label="Contact information">

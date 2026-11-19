@@ -22,8 +22,30 @@ const empty: FormState = { name: '', mobile: '', email: '', message: '', company
  * `submitLabel` only changes the button text, so the home page can say
  * "Request a Consultation" while /contact keeps "Send Message".
  */
-export default function ContactForm({ submitLabel = 'Send Message' }: { submitLabel?: string } = {}) {
+/**
+ * Tells GTM that a lead came in. Called only after the server confirmed the
+ * submission, never on click, on a validation error or on a network failure.
+ * Carries the form id alone: never the name, email, phone or message.
+ * Without GTM on the page (no cookie consent) the push is a harmless no-op.
+ */
+function trackLead(formId: string) {
+  const w = window as unknown as { dataLayer?: unknown[] }
+  w.dataLayer = w.dataLayer || []
+  w.dataLayer.push({ event: 'generate_lead', form_id: formId })
+}
+
+export default function ContactForm({
+  submitLabel = 'Send Message',
+  formId,
+}: {
+  submitLabel?: string
+  /** Distinct per placement; sent to GTM as form_id on generate_lead. */
+  formId: string
+}) {
   const [form, setForm] = useState<FormState>(empty)
+  // Blocks a second submit while one is in flight, so one send never emits
+  // generate_lead twice (double click, Enter pressed twice).
+  const inFlight = useRef(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   // Time the form first rendered, used server-side to reject instant (bot) submits.
   // Set on mount, not during render (render must stay pure, and the server
@@ -41,6 +63,8 @@ export default function ContactForm({ submitLabel = 'Send Message' }: { submitLa
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (inFlight.current) return
+    inFlight.current = true
     setStatus('loading')
     try {
       const res = await fetch('/api/contact', {
@@ -48,10 +72,18 @@ export default function ContactForm({ submitLabel = 'Send Message' }: { submitLa
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, startedAt: startedAt.current }),
       })
-      setStatus(res.ok ? 'success' : 'error')
-      if (res.ok) setForm(empty)
+      // Success means the server said so: a 2xx with { success: true }.
+      const data = res.ok ? ((await res.json().catch(() => null)) as { success?: boolean } | null) : null
+      const confirmed = data?.success === true
+      setStatus(confirmed ? 'success' : 'error')
+      if (confirmed) {
+        setForm(empty)
+        trackLead(formId)
+      }
     } catch {
       setStatus('error')
+    } finally {
+      inFlight.current = false
     }
   }
 

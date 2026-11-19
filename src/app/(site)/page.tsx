@@ -138,7 +138,7 @@ export default async function HomePage() {
             <div className="hero__form-card" id="contact-form">
               <h2 className="hero__form-title">Tell Us About Your Situation</h2>
               <p className="hero__form-sub">Share a few details and our team will get back to you.</p>
-              <ContactForm submitLabel="Request a Consultation" />
+              <ContactForm formId="home_hero" submitLabel="Request a Consultation" />
             </div>
           </div>
         </div>
@@ -384,7 +384,7 @@ export default async function HomePage() {
           </div>
           <div className="contact__grid">
             <div className="contact__form">
-              <ContactForm submitLabel="Request a Consultation" />
+              <ContactForm formId="home_contact" submitLabel="Request a Consultation" />
             </div>
             <div className="contact__right">
               <h3>Contact Details</h3>
