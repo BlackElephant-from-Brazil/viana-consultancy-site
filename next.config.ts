@@ -46,6 +46,18 @@ const nextConfig: NextConfig = {
         destination: '/blog',
         permanent: true,
       },
+      // Posts removed at the author's request (2026-11-30). Redirect the
+      // indexed URLs to the blog index instead of serving 404s.
+      {
+        source: '/blog/sis-alert-in-portugal-can-you-still-get-a-residence-permit',
+        destination: '/blog',
+        permanent: true,
+      },
+      {
+        source: '/blog/aima-litigation-portugal-when-court-action-can-make-a-difference',
+        destination: '/blog',
+        permanent: true,
+      },
       {
         source: '/home',
         destination: '/',
